@@ -8,6 +8,7 @@ const {
 const pino = require('pino');
 
 let presenceInterval;
+let pairingRequested = false;
 const PHONE_NUMBER = '254700557016';
 
 async function start() {
@@ -25,11 +26,13 @@ async function start() {
   sock.ev.on('connection.update', async (update) => {
     const { connection, qr, lastDisconnect } = update;
 
-    if (qr && !sock.authState.creds.registered) {
+    if (qr && !sock.authState.creds.registered && !pairingRequested) {
+      pairingRequested = true;
       try {
         const code = await sock.requestPairingCode(PHONE_NUMBER);
         console.log('Pairing Code yako:', code);
       } catch(e) {
+        pairingRequested = false;
         console.log('Pairing failed:', e.message);
       }
     }
@@ -49,6 +52,7 @@ async function start() {
       console.log('Connection closed:', code);
       if (code !== DisconnectReason.loggedOut) {
         console.log('Reconnecting...');
+        pairingRequested = false;
         start();
       }
     }
