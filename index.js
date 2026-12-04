@@ -7,7 +7,7 @@ async function start() {
 
   const sock = makeWASocket({
     version,
-    auth: state.auth,
+    auth: state,
     logger: pino({ level: 'silent' }),
     printQRInTerminal: true
   });
